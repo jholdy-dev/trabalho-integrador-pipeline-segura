@@ -5,13 +5,13 @@
 #
 # Pin por DIGEST (nao por tag) — tag e ponteiro mutavel, digest e o conteudo.
 # (ver nota 11-06-2026: "tag e mutavel, digest sha256 nao e").
-# Para descobrir o digest atual:  docker pull python:3.12-slim && docker inspect ...
-# Aqui usamos tag versionada + comentario de digest; troque pelo @sha256 real ao fixar.
+# Digest resolvido via `docker buildx imagetools inspect python:3.12-slim` (indice
+# multi-arch, valido pra amd64 e arm64) em 2026-08-29 — reresolver se a base mudar.
 
 ############################
 # Estagio 1 — build/deps
 ############################
-FROM python:3.12-slim AS build
+FROM python:3.12-slim@sha256:09f7da3bc104798d0afb40bc08d23ab2da20a76130cec1f2ef170848f5d85217 AS build
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 ############################
 # Estagio 2 — runtime minimo
 ############################
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim@sha256:09f7da3bc104798d0afb40bc08d23ab2da20a76130cec1f2ef170848f5d85217 AS runtime
 
 # CIS-DI-0001 / CIS-DI-0008: cria usuario sem privilegio e NAO roda como root.
 # Um RCE no worker cai como 'appuser', nao como root (defesa em profundidade).
